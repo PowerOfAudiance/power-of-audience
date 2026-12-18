@@ -54,7 +54,7 @@ Run npm run build and deploy the dist directory to a static host. Add the same t
 - Only trusted admins can change moderation status.
 - The videos bucket is private; signed URLs are created for published videos, an owner's own submissions, or admins.
 - Storage uploads and deletes are restricted to each user's UUID folder.
-- Public profile fields are readable by all signed-in users. Do not store private personal information in them.
+- Public profile fields are readable by anyone. Do not store private personal information in them. Do not store private personal information in them.
 - Add rate limits, abuse prevention, content rules, reporting workflows, backups and monitoring before inviting the public.
 
 ## References
