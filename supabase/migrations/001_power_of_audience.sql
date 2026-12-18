@@ -26,7 +26,7 @@ create table if not exists public.videos (
 
 create table if not exists public.likes (
   video_id uuid not null references public.videos(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key(video_id,user_id)
 );
@@ -34,7 +34,7 @@ create table if not exists public.likes (
 create table if not exists public.comments (
   id uuid primary key default gen_random_uuid(),
   video_id uuid not null references public.videos(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
   body text not null check (char_length(body) between 1 and 1000),
   created_at timestamptz not null default now()
 );
@@ -171,3 +171,45 @@ create policy "Users delete own video files" on storage.objects for delete to au
 using (bucket_id = 'videos' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- Note: this starter uses signed playback URLs. Do not switch this bucket to public.
+
+
+-- Authenticated unique views: each account contributes at most one view per video.
+create table if not exists public.video_views (
+  video_id uuid not null references public.videos(id) on delete cascade,
+  viewer_id uuid not null references public.profiles(id) on delete cascade,
+  viewed_at timestamptz not null default now(),
+  primary key(video_id, viewer_id)
+);
+alter table public.video_views enable row level security;
+drop policy if exists "Admins can read video views" on public.video_views;
+create policy "Admins can read video views" on public.video_views for select to authenticated using (public.is_admin());
+
+create or replace function public.record_video_view(p_video_id uuid)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count bigint;
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in required';
+  end if;
+  insert into public.video_views(video_id, viewer_id)
+  select p_video_id, auth.uid()
+  where exists(select 1 from public.videos where id = p_video_id and status = 'published')
+  on conflict (video_id, viewer_id) do nothing;
+
+  if found then
+    update public.videos set views_count = views_count + 1
+    where id = p_video_id and status = 'published';
+  end if;
+  select views_count into v_count from public.videos where id = p_video_id and status = 'published';
+  return coalesce(v_count, 0);
+end;
+$$;
+revoke all on function public.record_video_view(uuid) from public;
+grant execute on function public.record_video_view(uuid) to authenticated;
+
+-- Keep engagement rows tied to public creator profiles so PostgREST can join profile details.
