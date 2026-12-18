@@ -8,13 +8,16 @@ A React + Vite + Supabase creator video community.
 - Creator profiles
 - Video upload to private Supabase Storage (200 MB starter limit)
 - Signed playback URLs for approved videos
-- Home feed, title search and trending-by-likes view
-- Likes, comments, follow/unfollow and share link
+- Public guest browsing, home feed, title search and trending-by-likes view
+- Likes, comments, follow/unfollow, share link and report submission
+- Authenticated unique view counting
+- Admin report review dashboard
+- GitHub Actions production-build check
 - Admin review queue for pending uploads
 - Database and Storage Row Level Security policies
 
 ## Important: MVP, not a full YouTube-scale service
-This is a functional starter foundation. It does not yet include video transcoding/adaptive streaming/CDN, reliable view counting, notifications, copyright detection, automated moderation, creator payouts, payment processing, analytics, mobile apps, or a complete report-review UI. A production video service needs a dedicated media pipeline and operational monitoring.
+This is a functional MVP foundation. It does not yet include video transcoding/adaptive streaming/CDN, notifications, copyright detection, automated moderation, creator payouts, payment processing, analytics, or mobile apps. View counts are limited to one count per signed-in account per video; anonymous views are not counted. A production video service needs a dedicated media pipeline and operational monitoring.
 
 ## 1. Install
 ~~~
