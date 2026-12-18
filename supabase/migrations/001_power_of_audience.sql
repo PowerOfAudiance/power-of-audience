@@ -14,7 +14,7 @@ create table if not exists public.profiles (
 
 create table if not exists public.videos (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
   title text not null check (char_length(title) between 1 and 100),
   description text not null default '' check (char_length(description) <= 2000),
   storage_path text not null,
@@ -40,8 +40,8 @@ create table if not exists public.comments (
 );
 
 create table if not exists public.follows (
-  follower_id uuid not null references auth.users(id) on delete cascade,
-  following_id uuid not null references auth.users(id) on delete cascade,
+  follower_id uuid not null references public.profiles(id) on delete cascade,
+  following_id uuid not null references public.profiles(id) on delete cascade,
   created_at timestamptz not null default now(),
   primary key(follower_id,following_id),
   check (follower_id <> following_id)
@@ -49,7 +49,7 @@ create table if not exists public.follows (
 
 create table if not exists public.reports (
   id uuid primary key default gen_random_uuid(),
-  reporter_id uuid not null references auth.users(id) on delete cascade,
+  reporter_id uuid not null references public.profiles(id) on delete cascade,
   video_id uuid not null references public.videos(id) on delete cascade,
   reason text not null check (char_length(reason) between 3 and 500),
   status text not null default 'open' check (status in ('open','reviewed','dismissed')),
