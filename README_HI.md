@@ -3,7 +3,7 @@
 A React + Vite + Supabase creator video community.
 
 ## Included
-- Email/password signup and login, plus Google OAuth
+- Email/password signup and login, Google OAuth, and password recovery
 - Supabase Auth session handling
 - Creator profiles
 - Video upload to private Supabase Storage (200 MB starter limit)
@@ -37,7 +37,7 @@ Use only the publishable key in the browser. Never put a Supabase secret/service
 1. Create a Supabase project.
 2. Open SQL Editor and run supabase/migrations/001_power_of_audience.sql.
 3. In Authentication > Providers, enable Email and Google. Add your Google OAuth Client ID and Client Secret in the Supabase dashboard only.
-4. In Authentication > URL Configuration, set your deployed Site URL and add redirect URLs such as http://localhost:5173/** and https://YOUR_DOMAIN/**.
+4. In Authentication > URL Configuration, set your deployed Site URL and add redirect URLs such as http://localhost:5173/** and https://YOUR_DOMAIN/**. The same site URL is used as the password-recovery redirect; keep it in the allowed redirect list.
 5. Copy the Project URL and publishable key from Supabase Connect/API settings into .env.
 6. Confirm the private Storage bucket named videos was created by the migration.
 
@@ -52,6 +52,7 @@ Do not let users edit their own app_metadata. The admin review screen is shown o
 Run npm run build and deploy the dist directory to a static host. Add the same two Vite variables to the host and configure SPA fallback to index.html. Update Supabase Auth Site URL and Redirect URLs to your production domain.
 
 ## Security notes
+- Password recovery uses Supabase's recovery email; the app listens for the `PASSWORD_RECOVERY` event and lets the user save a new password.
 - RLS is enabled on application tables.
 - Users can only submit their own pending videos.
 - Only trusted admins can change moderation status.
