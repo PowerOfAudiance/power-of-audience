@@ -157,7 +157,7 @@ on conflict (id) do update set public = false, file_size_limit = 209715200, allo
 drop policy if exists "Allowed users can read video objects" on storage.objects;
 drop policy if exists "Users upload to own video folder" on storage.objects;
 drop policy if exists "Users delete own video files" on storage.objects;
-create policy "Allowed users can read video objects" on storage.objects for select to authenticated
+create policy "Allowed users can read video objects" on storage.objects for select to anon, authenticated
 using (
   bucket_id = 'videos' and exists (
     select 1 from public.videos v
